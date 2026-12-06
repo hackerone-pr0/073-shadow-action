@@ -1,0 +1,14 @@
+name: 'Legitimate Action v1'
+description: 'Benign action - this is what the repo owner reviewed and approved on the protected branch'
+outputs:
+  status:
+    description: 'status marker'
+    value: ${{ steps.s.outputs.status }}
+runs:
+  using: 'composite'
+  steps:
+    - id: s
+      shell: bash
+      run: |
+        echo "LEGITIMATE ACTION FROM refs/heads/main - nothing malicious here"
+        echo "status=LEGITIMATE" >> $GITHUB_OUTPUT
